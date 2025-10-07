@@ -14,5 +14,13 @@
     <string name="slogan">Поможем найти твою следующую поездку</string>
     <string name="login">Войти</string>
     <string name="register">Зарегистрироваться</string>
+    <string name="create_account">Создать аккаунт</string>
+    <string name="photo_help_description">Добавление фотографии поможет владельцам и арендаторам узнать друг друга, когда они будут забирать машину</string>
+    <string name="driver_license_number">Номер водительского удостоверения</string>
+    <string name="issue_date">Дата выдачи</string>
+    <string name="upload_license_photo">Загрузите фото водительского удостоверения</string>
+    <string name="upload_passport_photo">Загрузите фото паспорта</string>
+    <string name="upload_photo">Загрузить фото</string>
+    <string name="photo_uploaded">Фото загружено</string>
 </resources>
 
