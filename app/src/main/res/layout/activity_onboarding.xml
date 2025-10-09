@@ -37,7 +37,7 @@
             android:layout_weight="1"
 
             app:dotsColor="@color/dot_inactive"
-            app:selectedDotColor="@color/dot_active"
+            app:selectedDotColor="@color/purple_700"
 
             app:dotsSize="8dp"
             app:dotsSpacing="6dp"
@@ -51,10 +51,11 @@
             android:layout_width="wrap_content"
             android:layout_height="56dp"
             android:text="Далее"
+            android:fontFamily="@font/montt"
             android:textColor="@color/white"
             android:textSize="16sp"
             android:background="@drawable/button_rounded"
-            android:backgroundTint="@color/purple_500"
+            android:backgroundTint="@color/purple_700"
             android:paddingStart="32dp"
             android:paddingEnd="32dp" />
 
@@ -66,8 +67,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Пропустить"
-        android:textColor="@color/purple_500"
-        android:textSize="16sp"
+        android:textColor="@color/purple_700"
+        android:textSize="15sp"
+        android:textStyle="bold"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="48dp"

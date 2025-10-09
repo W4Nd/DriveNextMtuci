@@ -2,15 +2,22 @@ package com.example.drivenext
 
 import android.app.DatePickerDialog
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.MediaStore
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import com.example.drivenext.databinding.ActivityRegisterStep3Binding
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 class RegisterStep3Activity : AppCompatActivity() {
@@ -19,73 +26,217 @@ class RegisterStep3Activity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
     private val calendar = Calendar.getInstance()
 
-    // Переменные для хранения состояния загрузки фото
     private var isLicensePhotoUploaded = false
     private var isPassportPhotoUploaded = false
+    private var currentPhotoUri: Uri? = null
+    private var currentPhotoType: PhotoType = PhotoType.LICENSE
+
+    enum class PhotoType { LICENSE, PASSPORT }
+
+    // Лаунчер для галереи
+    private val galleryLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            result.data?.data?.let { uri ->
+                handleImageSelection(uri)
+            } ?: run {
+                Toast.makeText(this, "Не удалось выбрать изображение", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    // Лаунчер для камеры
+    private val cameraLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            currentPhotoUri?.let { uri ->
+                handleImageSelection(uri)
+            } ?: run {
+                // Если URI не сохранен, пробуем получить данные из Intent
+                result.data?.extras?.get("data")?.let {
+                    // Обрабатываем thumbnail
+                    handleImageSelection(createTempFileFromBitmap(it as android.graphics.Bitmap))
+                } ?: run {
+                    Toast.makeText(this, "Фото не было сохранено", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    // Лаунчер для разрешения камеры
+    private val cameraPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            openCamera()
+        } else {
+            Toast.makeText(this, "Разрешение на камеру отклонено", Toast.LENGTH_LONG).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityRegisterStep3Binding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        println("DEBUG: RegisterStep3Activity started")
-
         sessionManager = SessionManager(this)
         setupViews()
         setupTextWatchers()
+        validateForm()
     }
 
     private fun setupViews() {
-        // Кнопка назад (стрелка) в левом верхнем углу
         binding.backButton.setOnClickListener {
             onBackPressed()
         }
 
         binding.nextButton.setOnClickListener {
-            println("DEBUG: Next button clicked in step 3")
             performFinalRegistration()
         }
 
-        // Фото профиля (необязательное)
-        binding.profilePhotoImageView.setOnClickListener {
-            // В реальном приложении здесь будет логика выбора фото
-            Toast.makeText(this, "Фото профиля можно добавить позже", Toast.LENGTH_SHORT).show()
-        }
-
-        // Поле даты выдачи - обрабатываем клик по всему полю
         binding.issueDateEditText.setOnClickListener {
             showDatePicker()
         }
 
-        // Загрузка фото водительского удостоверения - через TextView
         binding.uploadLicenseText.setOnClickListener {
-            simulateLicensePhotoUpload()
+            currentPhotoType = PhotoType.LICENSE
+            showImageSourceDialog()
         }
 
-        // Загрузка фото паспорта - через TextView
         binding.uploadPassportText.setOnClickListener {
-            simulatePassportPhotoUpload()
+            currentPhotoType = PhotoType.PASSPORT
+            showImageSourceDialog()
         }
     }
 
-    private fun simulateLicensePhotoUpload() {
-        isLicensePhotoUploaded = true
-        binding.uploadLicenseText.text = "Фото загружено"
-        binding.uploadLicenseText.isEnabled = false
-        binding.uploadLicenseText.setTextColor(ContextCompat.getColor(this, android.R.color.darker_gray))
+    private fun showImageSourceDialog() {
+        val options = arrayOf("Сделать фото", "Выбрать из галереи", "Отмена")
 
-        validateForm()
-        Toast.makeText(this, "Фото водительского удостоверения загружено", Toast.LENGTH_SHORT).show()
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Выберите источник фото")
+            .setItems(options) { dialog, which ->
+                when (which) {
+                    0 -> checkCameraPermission()
+                    1 -> openGallery()
+                    2 -> dialog.dismiss()
+                }
+            }
+            .show()
     }
 
-    private fun simulatePassportPhotoUpload() {
-        isPassportPhotoUploaded = true
-        binding.uploadPassportText.text = "Фото загружено"
-        binding.uploadPassportText.isEnabled = false
-        binding.uploadPassportText.setTextColor(ContextCompat.getColor(this, android.R.color.darker_gray))
+    private fun checkCameraPermission() {
+        when {
+            ContextCompat.checkSelfPermission(
+                this,
+                android.Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED -> {
+                openCamera()
+            }
+            else -> {
+                cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA)
+            }
+        }
+    }
 
+    private fun openCamera() {
+        try {
+            val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+
+            // Создаем временный файл для фото
+            val photoFile = createImageFile()
+            val photoUri = FileProvider.getUriForFile(
+                this,
+                "${packageName}.fileprovider",
+                photoFile
+            )
+
+            // Сохраняем URI для использования после съемки
+            currentPhotoUri = photoUri
+
+            // Пробуем два подхода:
+            // 1. С EXTRA_OUTPUT для сохранения полноразмерного фото
+            intent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri)
+            intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+
+            // Проверяем, есть ли приложения для обработки этого Intent
+            val cameraApps = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            if (cameraApps.isNotEmpty()) {
+                cameraLauncher.launch(intent)
+            } else {
+                // Если нет приложений с EXTRA_OUTPUT, пробуем без него
+                val simpleIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                val simpleCameraApps = packageManager.queryIntentActivities(simpleIntent, PackageManager.MATCH_DEFAULT_ONLY)
+                if (simpleCameraApps.isNotEmpty()) {
+                    currentPhotoUri = null // Сбрасываем URI, будем использовать thumbnail
+                    cameraLauncher.launch(simpleIntent)
+                } else {
+                    Toast.makeText(this, "Камера не доступна. Используйте галерею.", Toast.LENGTH_LONG).show()
+                    openGallery()
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(this, "Ошибка при открытии камеры", Toast.LENGTH_LONG).show()
+            openGallery() // При ошибке открываем галерею
+        }
+    }
+
+    private fun openGallery() {
+        try {
+            // Используем самый универсальный Intent
+            val intent = Intent(Intent.ACTION_GET_CONTENT)
+            intent.type = "image/*"
+            intent.addCategory(Intent.CATEGORY_OPENABLE)
+
+            galleryLauncher.launch(intent)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(this, "Ошибка при открытии галереи", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun createImageFile(): File {
+        val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        val storageDir = getExternalFilesDir(null)
+        return File.createTempFile(
+            "JPEG_${timeStamp}_",
+            ".jpg",
+            storageDir
+        )
+    }
+
+    private fun createTempFileFromBitmap(bitmap: android.graphics.Bitmap): Uri {
+        val file = createImageFile()
+        val outputStream = java.io.FileOutputStream(file)
+        bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, outputStream)
+        outputStream.close()
+        return FileProvider.getUriForFile(
+            this,
+            "${packageName}.fileprovider",
+            file
+        )
+    }
+
+    private fun handleImageSelection(uri: Uri) {
+        when (currentPhotoType) {
+            PhotoType.LICENSE -> {
+                isLicensePhotoUploaded = true
+                binding.uploadLicenseText.text = "Фото загружено ✓"
+                binding.uploadLicenseText.isEnabled = false
+                binding.uploadLicenseText.setTextColor(ContextCompat.getColor(this, android.R.color.darker_gray))
+                Toast.makeText(this, "Фото водительского удостоверения загружено", Toast.LENGTH_SHORT).show()
+            }
+            PhotoType.PASSPORT -> {
+                isPassportPhotoUploaded = true
+                binding.uploadPassportText.text = "Фото загружено ✓"
+                binding.uploadPassportText.isEnabled = false
+                binding.uploadPassportText.setTextColor(ContextCompat.getColor(this, android.R.color.darker_gray))
+                Toast.makeText(this, "Фото паспорта загружено", Toast.LENGTH_SHORT).show()
+            }
+        }
         validateForm()
-        Toast.makeText(this, "Фото паспорта загружено", Toast.LENGTH_SHORT).show()
     }
 
     private fun showDatePicker() {
@@ -97,7 +248,7 @@ class RegisterStep3Activity : AppCompatActivity() {
             this,
             { _, selectedYear, selectedMonth, selectedDay ->
                 calendar.set(selectedYear, selectedMonth, selectedDay)
-                val dateFormat = SimpleDateFormat("dd/MM/yy", Locale.getDefault())
+                val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                 val formattedDate = dateFormat.format(calendar.time)
                 binding.issueDateEditText.setText(formattedDate)
                 validateForm()
@@ -127,30 +278,32 @@ class RegisterStep3Activity : AppCompatActivity() {
         val issueDate = binding.issueDateEditText.text.toString().trim()
 
         val isDriverLicenseValid = driverLicense.isNotEmpty() && driverLicense.length == 10
-        val isIssueDateValid = issueDate.isNotEmpty()
+        val isIssueDateValid = issueDate.isNotEmpty() && isValidDate(issueDate)
 
         val isFormValid = isDriverLicenseValid && isIssueDateValid && isLicensePhotoUploaded && isPassportPhotoUploaded
 
-        println("DEBUG: Step3 validation - License: '$driverLicense' valid: $isDriverLicenseValid, " +
-                "Date: '$issueDate' valid: $isIssueDateValid, " +
-                "LicensePhoto: $isLicensePhotoUploaded, PassportPhoto: $isPassportPhotoUploaded -> FormValid: $isFormValid")
-
         binding.nextButton.isEnabled = isFormValid
 
-        // Визуальная обратная связь
         if (isFormValid) {
-            binding.nextButton.alpha = 1.0f
+            binding.nextButton.setBackgroundColor(ContextCompat.getColor(this, R.color.purple_700))
         } else {
-            binding.nextButton.alpha = 0.5f
+            binding.nextButton.setBackgroundColor(ContextCompat.getColor(this, R.color.gray_700))
+        }
+    }
+
+    private fun isValidDate(dateStr: String): Boolean {
+        return try {
+            val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+            sdf.isLenient = false
+            val date = sdf.parse(dateStr)
+            date != null && date <= Date()
+        } catch (e: Exception) {
+            false
         }
     }
 
     private fun performFinalRegistration() {
-        println("DEBUG: performFinalRegistration() started")
-
-        // Проверка интернета
         if (!NetworkUtils.isInternetAvailable(this)) {
-            println("DEBUG: No internet connection")
             showNoInternetScreen("RegisterStep3Activity")
             return
         }
@@ -158,45 +311,37 @@ class RegisterStep3Activity : AppCompatActivity() {
         val driverLicense = binding.driverLicenseEditText.text.toString().trim()
         val issueDate = binding.issueDateEditText.text.toString().trim()
 
-        // Финальная проверка
-        if (driverLicense.isEmpty() || driverLicense.length != 10) {
-            Toast.makeText(this, "Введите корректный номер водительского удостоверения (10 цифр)", Toast.LENGTH_SHORT).show()
+        if (driverLicense.isEmpty() || issueDate.isEmpty()) {
+            Toast.makeText(this, "Пожалуйста, заполните все обязательные поля.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        if (issueDate.isEmpty()) {
-            Toast.makeText(this, "Введите дату выдачи", Toast.LENGTH_SHORT).show()
+        if (driverLicense.length != 10) {
+            Toast.makeText(this, "Номер водительского удостоверения должен содержать 10 символов.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        if (!isLicensePhotoUploaded) {
-            Toast.makeText(this, "Загрузите фото водительского удостоверения", Toast.LENGTH_SHORT).show()
+        if (!isValidDate(issueDate)) {
+            Toast.makeText(this, "Введите корректную дату выдачи.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        if (!isPassportPhotoUploaded) {
-            Toast.makeText(this, "Загрузите фото паспорта", Toast.LENGTH_SHORT).show()
+        if (!isLicensePhotoUploaded || !isPassportPhotoUploaded) {
+            Toast.makeText(this, "Пожалуйста, загрузите все необходимые фото.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        println("DEBUG: All validations passed, completing registration")
-
-        // Сохраняем данные третьего шага
         saveStep3Data(driverLicense, issueDate)
-
-        // Завершаем регистрацию и переходим на главный экран
         completeRegistration()
     }
 
     private fun saveStep3Data(driverLicense: String, issueDate: String) {
-        println("DEBUG: Saving step 3 data - License: $driverLicense, Date: $issueDate")
         val prefs = getSharedPreferences("RegistrationTemp", MODE_PRIVATE)
         prefs.edit().apply {
             putString("driver_license", driverLicense)
             putString("license_issue_date", issueDate)
             apply()
         }
-        println("DEBUG: Step 3 data saved to SharedPreferences")
     }
 
     private fun completeRegistration() {
@@ -206,8 +351,17 @@ class RegisterStep3Activity : AppCompatActivity() {
         val prefs = getSharedPreferences("RegistrationTemp", MODE_PRIVATE)
         prefs.edit().putBoolean("registration_complete", true).apply()
 
-        Toast.makeText(this, "Регистрация завершена успешно!", Toast.LENGTH_SHORT).show()
         navigateToSuccessScreen()
+    }
+
+    private fun navigateToSuccessScreen() {
+        try {
+            val intent = Intent(this, RegistrationSuccessActivity::class.java)
+            startActivity(intent)
+            finish()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     private fun showNoInternetScreen(callingActivity: String) {
@@ -215,19 +369,5 @@ class RegisterStep3Activity : AppCompatActivity() {
         intent.putExtra("calling_activity", callingActivity)
         startActivity(intent)
         finish()
-    }
-
-    private fun navigateToSuccessScreen() {
-        println("DEBUG: Starting RegistrationSuccessActivity")
-        try {
-            val intent = Intent(this, RegistrationSuccessActivity::class.java)
-            startActivity(intent)
-            finish() // Закрываем экран регистрации
-            println("DEBUG: Successfully started RegistrationSuccessActivity")
-        } catch (e: Exception) {
-            println("ERROR: Failed to start RegistrationSuccessActivity: ${e.message}")
-            e.printStackTrace()
-            Toast.makeText(this, "Ошибка перехода: ${e.message}", Toast.LENGTH_LONG).show()
-        }
     }
 }

@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:text="Пользуйтесь с удовольствием"
         android:textSize="24sp"
-        android:textStyle="bold"
+        android:fontFamily="@font/montt"
         android:textColor="#000000"
         android:gravity="center"
         android:layout_marginTop="24dp"
@@ -39,6 +39,7 @@
             android:layout_height="wrap_content"
             android:text="Вы успешно зарегистрировались. Обработка ваших персональных данных займет около двух часов. Спасибо за ожидание."
             android:textSize="16sp"
+            android:fontFamily="@font/montt"
             android:textColor="#666666"
             android:gravity="center"
             android:lineSpacingExtra="4dp" />
@@ -51,7 +52,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Далее"
-        android:background="@color/purple_500"
+        android:fontFamily="@font/montt"
+        android:background="@color/purple_700"
         android:textColor="#FFFFFF"
         android:textSize="16sp"
         android:padding="16dp" />

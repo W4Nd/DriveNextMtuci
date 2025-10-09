@@ -21,7 +21,7 @@
             android:layout_marginBottom="60dp">
 
             <!-- Стрелка назад -->
-            <ImageButton
+            <ImageView
                 android:id="@+id/backButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
@@ -38,7 +38,7 @@
                 android:text="Создать аккаунт"
                 android:textColor="@color/black"
                 android:textSize="24sp"
-                android:textStyle="bold"
+                android:fontFamily="@font/montt"
                 android:gravity="center" />
 
             <!-- Невидимый элемент для балансировки -->
@@ -54,6 +54,7 @@
             android:layout_height="wrap_content"
             android:text="Электронная почта"
             android:textColor="@color/black"
+            android:fontFamily="@font/montt"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
 
@@ -66,6 +67,7 @@
             android:maxLines="1"
             android:background="@drawable/edit_text_background"
             android:paddingStart="16dp"
+            android:fontFamily="@font/montt"
             android:paddingEnd="16dp"
             android:layout_marginBottom="24dp" />
 
@@ -75,6 +77,7 @@
             android:layout_height="wrap_content"
             android:text="Придумайте пароль"
             android:textColor="@color/black"
+            android:fontFamily="@font/montt"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
 
@@ -82,7 +85,8 @@
             android:id="@+id/passwordEditText"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:hint="Введите пароль"
+            android:hint="Введите пароль(от 6 символов)"
+            android:fontFamily="@font/montt"
             android:inputType="textPassword"
             android:maxLines="1"
             android:background="@drawable/edit_text_background"
@@ -95,6 +99,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Повторите пароль"
+            android:fontFamily="@font/montt"
             android:textColor="@color/black"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
@@ -103,8 +108,9 @@
             android:id="@+id/confirmPasswordEditText"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:hint="Введите пароль"
+            android:hint="Повторите пароль"
             android:inputType="textPassword"
+            android:fontFamily="@font/montt"
             android:maxLines="1"
             android:background="@drawable/edit_text_background"
             android:paddingStart="16dp"
@@ -119,8 +125,9 @@
             android:text="Я согласен с условиями обслуживания и политикой конфиденциальности"
             android:textColor="@color/black"
             android:textSize="14sp"
+            android:fontFamily="@font/montt"
             android:checked="false"
-            android:buttonTint="@color/purple_500"
+            android:buttonTint="@color/purple_700"
             android:layout_marginBottom="32dp" />
 
         <!-- Отступ между чекбоксом и кнопкой -->
@@ -135,9 +142,9 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="Далее"
+            android:fontFamily="@font/montt"
             android:textSize="16sp"
             android:enabled="false"
-            android:background="@color/purple_500"
             android:textColor="@color/white" />
 
     </LinearLayout>

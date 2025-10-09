@@ -14,7 +14,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="DriveNext"
-        android:textColor="@color/purple_500"
+        android:textColor="@color/purple_700"
         android:textSize="24sp"
         android:fontFamily="@font/montt"
         android:layout_marginStart="24dp"
@@ -66,9 +66,10 @@
             android:id="@+id/btnLogin"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:background="@color/purple_500"
+            android:background="@color/purple_700"
             android:text="Войти"
             android:textAllCaps="false"
+            android:fontFamily="@font/montt"
             android:textColor="@color/white"
             android:textSize="16sp" />
 
@@ -86,6 +87,7 @@
             android:text="Зарегистрироваться"
             android:textAllCaps="false"
             android:textColor="@color/black"
+            android:fontFamily="@font/montt"
             android:textSize="16sp" />
 
     </LinearLayout>

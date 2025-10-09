@@ -2,7 +2,6 @@ package com.example.drivenext
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.drivenext.databinding.ActivityRegistrationSuccessBinding
 
@@ -43,13 +42,7 @@ class RegistrationSuccessActivity : AppCompatActivity() {
         } catch (e: Exception) {
             println("ERROR: Failed to start MainActivity: ${e.message}")
             e.printStackTrace()
-            Toast.makeText(this, "Ошибка перехода: ${e.message}", Toast.LENGTH_LONG).show()
+            // Убрал Toast уведомление об ошибке
         }
-    }
-
-    // Отключаем кнопку "Назад", чтобы пользователь не мог вернуться к регистрации
-    override fun onBackPressed() {
-        // Можно показать сообщение или просто игнорировать
-        Toast.makeText(this, "Используйте кнопку 'Далее' для продолжения", Toast.LENGTH_SHORT).show()
     }
 }

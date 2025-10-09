@@ -5,8 +5,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.example.drivenext.databinding.ActivityRegisterStep2Binding
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -28,6 +28,9 @@ class RegisterStep2Activity : AppCompatActivity() {
         sessionManager = SessionManager(this)
         setupViews()
         setupTextWatchers()
+
+        // Первоначальная проверка формы
+        validateForm()
     }
 
     private fun setupViews() {
@@ -36,15 +39,8 @@ class RegisterStep2Activity : AppCompatActivity() {
         }
 
         binding.nextButton.setOnClickListener {
-            println("DEBUG: TEST - Direct intent to Step3")
-            try {
-                val intent = Intent(this, RegisterStep3Activity::class.java)
-                startActivity(intent)
-                Toast.makeText(this, "Переход выполнен", Toast.LENGTH_SHORT).show()
-            } catch (e: Exception) {
-                println("ERROR: $e")
-                Toast.makeText(this, "Ошибка: ${e.message}", Toast.LENGTH_LONG).show()
-            }
+            println("DEBUG: Next button clicked in step 2")
+            proceedToStep3()
         }
 
         // Обработчик для календаря (иконка)
@@ -112,6 +108,13 @@ class RegisterStep2Activity : AppCompatActivity() {
         println("DEBUG: Step2 validation - LastName: $isLastNameValid, FirstName: $isFirstNameValid, BirthDate: $isBirthDateValid, Gender: $isGenderSelected -> FormValid: $isFormValid")
 
         binding.nextButton.isEnabled = isFormValid
+
+        // Визуальная обратная связь - меняем фон кнопки
+        if (isFormValid) {
+            binding.nextButton.setBackgroundColor(ContextCompat.getColor(this, R.color.purple_700))
+        } else {
+            binding.nextButton.setBackgroundColor(ContextCompat.getColor(this, R.color.gray_700))
+        }
     }
 
     private fun proceedToStep3() {
@@ -136,22 +139,18 @@ class RegisterStep2Activity : AppCompatActivity() {
 
         // Финальная проверка
         if (lastName.isEmpty()) {
-            Toast.makeText(this, "Введите фамилию", Toast.LENGTH_SHORT).show()
             return
         }
 
         if (firstName.isEmpty()) {
-            Toast.makeText(this, "Введите имя", Toast.LENGTH_SHORT).show()
             return
         }
 
         if (birthDate.isEmpty()) {
-            Toast.makeText(this, "Выберите дату рождения", Toast.LENGTH_SHORT).show()
             return
         }
 
         if (gender.isEmpty()) {
-            Toast.makeText(this, "Выберите пол", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -183,13 +182,11 @@ class RegisterStep2Activity : AppCompatActivity() {
         try {
             val intent = Intent(this, RegisterStep3Activity::class.java)
             startActivity(intent)
-            // НЕ вызываем finish() здесь - оставляем активность в стеке для возможности возврата
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
             println("DEBUG: Successfully started RegisterStep3Activity")
         } catch (e: Exception) {
             println("ERROR: Failed to start RegisterStep3Activity: ${e.message}")
             e.printStackTrace()
-            Toast.makeText(this, "Ошибка перехода на шаг 3: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -199,6 +196,4 @@ class RegisterStep2Activity : AppCompatActivity() {
         startActivity(intent)
         finish()
     }
-
-
 }
