@@ -27,7 +27,7 @@ class SearchResultsActivity : AppCompatActivity() {
         binding = ActivitySearchResultsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Получаем поисковый запрос
+        // получаем поисковый запрос
         currentQuery = intent.getStringExtra("search_query") ?: ""
 
         setupViews()
@@ -35,10 +35,10 @@ class SearchResultsActivity : AppCompatActivity() {
     }
 
     private fun setupViews() {
-        // Устанавливаем текст запроса
+        // устанавливаем текст запроса
         binding.searchQueryText.text = "По запросу: \"$currentQuery\""
 
-        // Настройка списка автомобилей
+        // настройка списка автомобилей
         carAdapter = CarAdapter(
             onBookClick = { car ->
                 Toast.makeText(this, "Бронирование: ${car.brand} ${car.model}", Toast.LENGTH_SHORT).show()
@@ -68,12 +68,12 @@ class SearchResultsActivity : AppCompatActivity() {
             }
         })
 
-        // Кнопка повтора - правильное обращение через findViewById
+        // кнопка повтора
         binding.errorLayout.root.findViewById<Button>(R.id.retryButton).setOnClickListener {
             loadSearchResults(currentQuery)
         }
 
-        // Кнопка изменения поиска
+        // кнопка изменения поиска
         binding.emptyResultsLayout.findViewById<Button>(R.id.retrySearchButton).setOnClickListener {
             binding.searchView.isIconified = false
         }

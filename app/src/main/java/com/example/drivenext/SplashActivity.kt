@@ -31,28 +31,27 @@ class SplashActivity : AppCompatActivity() {
             return
         }
 
-        // Сохраняем логику принудительного онбординга для тестов
+        // логика принудительного онбординга для тестов
         if (FORCE_ONBOARDING) {
             println("DEBUG: Force onboarding enabled - showing onboarding screen")
             navigateToOnboarding()
             return
         }
 
-        // НОВАЯ ЛОГИКА НАВИГАЦИИ (для продакшена)
         if (!sessionManager.isOnboardingCompleted()) {
             println("DEBUG: Onboarding not completed - showing onboarding screen")
             navigateToOnboarding()
             return
         }
 
-        // Если есть токен - переходим на главный экран
+        // есть токен - переходим на главный экран
         if (sessionManager.isTokenValid()) {
             println("DEBUG: Token valid - navigating to Main")
             navigateToMain()
             return
         }
 
-        // Если онбординг пройден, но токена нет - показываем Welcome экран
+        // если онбординг пройден, но токена нет - показываем Welcome экран
         println("DEBUG: Onboarding completed but no valid token - navigating to Welcome")
         navigateToWelcome()
     }

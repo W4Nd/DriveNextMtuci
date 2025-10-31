@@ -33,7 +33,7 @@ class RegistrationSuccessActivity : AppCompatActivity() {
         try {
             val intent = Intent(this, MainActivity::class.java)
 
-            // Очищаем стек активностей и запускаем главный экран
+            // очищаем стек активностей и запускаем главный экран
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
             finish()
@@ -42,7 +42,6 @@ class RegistrationSuccessActivity : AppCompatActivity() {
         } catch (e: Exception) {
             println("ERROR: Failed to start MainActivity: ${e.message}")
             e.printStackTrace()
-            // Убрал Toast уведомление об ошибке
         }
     }
 }

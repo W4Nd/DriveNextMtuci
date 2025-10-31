@@ -39,10 +39,10 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupBottomNavigation() {
-        //активная вкладку (Настройки)
+        //активная вкладка
         updateBottomNavigationColors(false, false, true)
 
-        // Обработчики кликов
+        // обработчики кликов
         binding.bottomNavHome.setOnClickListener {
             navigateToMain()
         }
@@ -52,7 +52,6 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.bottomNavSettings.setOnClickListener {
-            // Мы уже в настройках
             updateBottomNavigationColors(false, false, true)
         }
     }
@@ -62,7 +61,7 @@ class SettingsActivity : AppCompatActivity() {
         favoritesSelected: Boolean,
         settingsSelected: Boolean
     ) {
-        // Главная
+        // главная
         if (homeSelected) {
             binding.bottomNavHomeIcon.setColorFilter(ContextCompat.getColor(this, R.color.bottom_nav_selected))
             binding.bottomNavHomeText.setTextColor(ContextCompat.getColor(this, R.color.bottom_nav_selected))
@@ -71,7 +70,7 @@ class SettingsActivity : AppCompatActivity() {
             binding.bottomNavHomeText.setTextColor(ContextCompat.getColor(this, R.color.bottom_nav_unselected))
         }
 
-        // Избранное
+        // избранное
         if (favoritesSelected) {
             binding.bottomNavFavoritesIcon.setColorFilter(ContextCompat.getColor(this, R.color.bottom_nav_selected))
             binding.bottomNavFavoritesText.setTextColor(ContextCompat.getColor(this, R.color.bottom_nav_selected))
@@ -80,7 +79,7 @@ class SettingsActivity : AppCompatActivity() {
             binding.bottomNavFavoritesText.setTextColor(ContextCompat.getColor(this, R.color.bottom_nav_unselected))
         }
 
-        // Настройки
+        // настройки
         if (settingsSelected) {
             binding.bottomNavSettingsIcon.setColorFilter(ContextCompat.getColor(this, R.color.bottom_nav_selected))
             binding.bottomNavSettingsText.setTextColor(ContextCompat.getColor(this, R.color.bottom_nav_selected))
@@ -103,12 +102,12 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupClickListeners() {
-        // Профиль пользователя
+        // профиль
         binding.profileSection.setOnClickListener {
             navigateToProfile()
         }
 
-        // Меню настроек
+        // меню настроек
         binding.menuBookings.setOnClickListener {
             navigateToBookings()
         }
@@ -125,7 +124,7 @@ class SettingsActivity : AppCompatActivity() {
             navigateToInvite()
         }
 
-        // Переключатели
+        // переключатели
         binding.themeSwitch.setOnCheckedChangeListener { _, isChecked ->
             saveThemeSetting(isChecked)
         }

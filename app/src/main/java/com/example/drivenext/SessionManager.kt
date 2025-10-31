@@ -29,47 +29,44 @@ class SessionManager(context: Context) {
         }
     }
 
-    // Получаем токен
+    // получаем токен
     fun fetchAuthToken(): String? {
         return prefs.getString(ACCESS_TOKEN, null)
     }
 
-    // Альтернативный метод для совместимости (возвращает пустую строку вместо null)
+    // альтернативный метод для совместимости (возвращает пустую строку вместо null)
     fun getToken(): String {
         return prefs.getString(ACCESS_TOKEN, "") ?: ""
     }
 
-    // Проверяем, первый ли запуск
+    // первый ли запуск
     fun isFirstLaunch(): Boolean {
         return prefs.getBoolean(IS_FIRST_LAUNCH, true)
     }
 
-    // Отмечаем, что приложение уже запускалось
+    // приложение уже запускалось
     fun setAppLaunched() {
         prefs.edit {
             putBoolean(IS_FIRST_LAUNCH, false)
         }
     }
 
-    // Выход (очистка токена) - теперь используем полный выход
     fun logout() {
         completeLogout()
     }
 
-    // Проверяем валидность токена (упрощенная версия)
     fun isTokenValid(): Boolean {
         val token = fetchAuthToken()
         return !token.isNullOrEmpty()
     }
 
-    // Устанавливаем завершение онбординга
+    // устанавливаем завершение онбординга
     fun setOnboardingCompleted(isCompleted: Boolean) {
         prefs.edit {
             putBoolean(ONBOARDING_COMPLETED, isCompleted)
         }
     }
 
-    // Проверяем завершен ли онбординг
     fun isOnboardingCompleted(): Boolean {
         return prefs.getBoolean(ONBOARDING_COMPLETED, false)
     }
@@ -89,7 +86,7 @@ class SessionManager(context: Context) {
         return prefs.getString(USER_EMAIL, "ivan@mtuci.ru") ?: "ivan@mtuci.ru"
     }
 
-    // Методы для настроек
+    // методы для настроек
     fun saveThemeMode(theme: String) {
         prefs.edit {
             putString(THEME_MODE, theme)
@@ -120,7 +117,6 @@ class SessionManager(context: Context) {
         return prefs.getBoolean(CAR_CONNECTED, false)
     }
 
-    // Новые методы для профиля
     fun saveUserProfileData(name: String, email: String, joinDate: String, gender: String, googleEmail: String? = null) {
         prefs.edit {
             putString(USER_NAME, name)
@@ -143,7 +139,7 @@ class SessionManager(context: Context) {
         return prefs.getString(USER_GOOGLE_EMAIL, "ivanov@gmail.com") ?: "ivanov@gmail.com"
     }
 
-    // Полный выход из системы (очистка данных пользователя, но оставляем настройки приложения)
+    // полный выход из системы (оставляем настройки приложения)
     fun completeLogout() {
         prefs.edit {
             remove(ACCESS_TOKEN)

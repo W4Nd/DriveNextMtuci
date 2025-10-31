@@ -35,10 +35,10 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun setupBottomNavigation() {
-        // Устанавливаем активную вкладку (Настройки, так как профиль открыт из настроек)
+        // устанавливаем активную вкладку (настройки, так как профиль открыт из настроек)
         updateBottomNavigationColors(false, false, true)
 
-        // Обработчики кликов
+        // обработчики кликов
         binding.bottomNavHome.setOnClickListener {
             navigateToMain()
         }
@@ -58,7 +58,7 @@ class ProfileActivity : AppCompatActivity() {
         favoritesSelected: Boolean,
         settingsSelected: Boolean
     ) {
-        // Главная
+        // главная
         if (homeSelected) {
             binding.bottomNavHomeIcon.setColorFilter(ContextCompat.getColor(this, R.color.bottom_nav_selected))
             binding.bottomNavHomeText.setTextColor(ContextCompat.getColor(this, R.color.bottom_nav_selected))
@@ -67,7 +67,7 @@ class ProfileActivity : AppCompatActivity() {
             binding.bottomNavHomeText.setTextColor(ContextCompat.getColor(this, R.color.bottom_nav_unselected))
         }
 
-        // Избранное
+        // избранное
         if (favoritesSelected) {
             binding.bottomNavFavoritesIcon.setColorFilter(ContextCompat.getColor(this, R.color.bottom_nav_selected))
             binding.bottomNavFavoritesText.setTextColor(ContextCompat.getColor(this, R.color.bottom_nav_selected))
@@ -76,7 +76,7 @@ class ProfileActivity : AppCompatActivity() {
             binding.bottomNavFavoritesText.setTextColor(ContextCompat.getColor(this, R.color.bottom_nav_unselected))
         }
 
-        // Настройки
+        // настройки
         if (settingsSelected) {
             binding.bottomNavSettingsIcon.setColorFilter(ContextCompat.getColor(this, R.color.bottom_nav_selected))
             binding.bottomNavSettingsText.setTextColor(ContextCompat.getColor(this, R.color.bottom_nav_selected))
@@ -99,27 +99,26 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun navigateToSettings() {
-        finish() // Просто закрываем профиль и возвращаемся в настройки
+        finish() // закрываем профиль и возвращаемся в настройки
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
 
     private fun setupClickListeners() {
-        // Аватар - загрузка нового аватара
+        // аватар - загрузка нового аватара
         binding.userAvatar.setOnClickListener {
             showChangeAvatarDialog()
         }
 
-        // Плюсик на аватаре - тоже для смены аватара
         binding.avatarChangeIndicator.setOnClickListener {
             showChangeAvatarDialog()
         }
 
-        // Смена пароля
+        // смена пароля
         binding.changePasswordSection.setOnClickListener {
             showChangePasswordDialog()
         }
 
-        // Выход из профиля
+        // выход из профиля
         binding.logoutButton.setOnClickListener {
             performLogout()
         }
@@ -145,22 +144,20 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun performLogout() {
-        // Полный выход из системы
+        // выход из системы
         sessionManager.completeLogout()
 
-        // Показываем сообщение
         Toast.makeText(this, "Вы вышли из профиля", Toast.LENGTH_SHORT).show()
 
-        // Переходим на экран входа (LoginActivity)
+        // переход на экран входа
         val intent = Intent(this, LoginActivity::class.java)
 
-        // Очищаем back stack чтобы пользователь не мог вернуться назад
+        // очищаем back stack чтобы пользователь не мог вернуться назад
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
 
         startActivity(intent)
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
 
-        // Закрываем текущую активность
         finish()
     }
 }

@@ -33,7 +33,7 @@ class RegisterStep3Activity : AppCompatActivity() {
 
     enum class PhotoType { LICENSE, PASSPORT }
 
-    // Лаунчер для галереи
+    // лаунчер для галереи
     private val galleryLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -46,7 +46,7 @@ class RegisterStep3Activity : AppCompatActivity() {
         }
     }
 
-    // Лаунчер для камеры
+    // лаунчер для камеры
     private val cameraLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -54,9 +54,9 @@ class RegisterStep3Activity : AppCompatActivity() {
             currentPhotoUri?.let { uri ->
                 handleImageSelection(uri)
             } ?: run {
-                // Если URI не сохранен, пробуем получить данные из Intent
+                // если URI не сохранен, пробуем получить данные из Intent
                 result.data?.extras?.get("data")?.let {
-                    // Обрабатываем thumbnail
+                    // обрабатываем thumbnail
                     handleImageSelection(createTempFileFromBitmap(it as android.graphics.Bitmap))
                 } ?: run {
                     Toast.makeText(this, "Фото не было сохранено", Toast.LENGTH_SHORT).show()
@@ -65,7 +65,7 @@ class RegisterStep3Activity : AppCompatActivity() {
         }
     }
 
-    // Лаунчер для разрешения камеры
+    // лаунчер для разрешения камеры
     private val cameraPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
@@ -144,7 +144,7 @@ class RegisterStep3Activity : AppCompatActivity() {
         try {
             val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
 
-            // Создаем временный файл для фото
+            // временный файл для фото
             val photoFile = createImageFile()
             val photoUri = FileProvider.getUriForFile(
                 this,
@@ -152,20 +152,19 @@ class RegisterStep3Activity : AppCompatActivity() {
                 photoFile
             )
 
-            // Сохраняем URI для использования после съемки
+            // сохраняем URI для использования после съемки
             currentPhotoUri = photoUri
 
-            // Пробуем два подхода:
-            // 1. С EXTRA_OUTPUT для сохранения полноразмерного фото
+            // С EXTRA_OUTPUT для сохранения полноразмерного фото
             intent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri)
             intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
 
-            // Проверяем, есть ли приложения для обработки этого Intent
+            // есть ли приложения для обработки этого Intent
             val cameraApps = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
             if (cameraApps.isNotEmpty()) {
                 cameraLauncher.launch(intent)
             } else {
-                // Если нет приложений с EXTRA_OUTPUT, пробуем без него
+                // если нет приложений с EXTRA_OUTPUT, пробуем без него
                 val simpleIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
                 val simpleCameraApps = packageManager.queryIntentActivities(simpleIntent, PackageManager.MATCH_DEFAULT_ONLY)
                 if (simpleCameraApps.isNotEmpty()) {
@@ -185,7 +184,7 @@ class RegisterStep3Activity : AppCompatActivity() {
 
     private fun openGallery() {
         try {
-            // Используем самый универсальный Intent
+            // тспользуем универсальный Intent
             val intent = Intent(Intent.ACTION_GET_CONTENT)
             intent.type = "image/*"
             intent.addCategory(Intent.CATEGORY_OPENABLE)

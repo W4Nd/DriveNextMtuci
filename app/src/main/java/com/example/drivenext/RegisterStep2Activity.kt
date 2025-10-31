@@ -29,7 +29,6 @@ class RegisterStep2Activity : AppCompatActivity() {
         setupViews()
         setupTextWatchers()
 
-        // Первоначальная проверка формы
         validateForm()
     }
 
@@ -43,12 +42,12 @@ class RegisterStep2Activity : AppCompatActivity() {
             proceedToStep3()
         }
 
-        // Обработчик для календаря (иконка)
+        // обработчик для календаря
         binding.calendarButton.setOnClickListener {
             showDatePicker()
         }
 
-        // Обработчик для всего поля даты (при клике в любом месте поля)
+        // обработчик для всего поля даты
         binding.birthDateEditText.setOnClickListener {
             showDatePicker()
         }
@@ -109,7 +108,7 @@ class RegisterStep2Activity : AppCompatActivity() {
 
         binding.nextButton.isEnabled = isFormValid
 
-        // Визуальная обратная связь - меняем фон кнопки
+        // визуальная обратная связь - меняем фон кнопки
         if (isFormValid) {
             binding.nextButton.setBackgroundColor(ContextCompat.getColor(this, R.color.purple_700))
         } else {
@@ -120,7 +119,6 @@ class RegisterStep2Activity : AppCompatActivity() {
     private fun proceedToStep3() {
         println("DEBUG: proceedToStep3() called")
 
-        // Проверка интернета
         if (!NetworkUtils.isInternetAvailable(this)) {
             println("DEBUG: No internet connection")
             showNoInternetScreen("RegisterStep2Activity")
@@ -137,7 +135,6 @@ class RegisterStep2Activity : AppCompatActivity() {
             else -> ""
         }
 
-        // Финальная проверка
         if (lastName.isEmpty()) {
             return
         }
@@ -156,10 +153,9 @@ class RegisterStep2Activity : AppCompatActivity() {
 
         println("DEBUG: All validations passed, saving data and navigating to step 3")
 
-        // Сохраняем данные второго шага
+        // сохраняем данные второго шага
         saveStep2Data(lastName, firstName, middleName, birthDate, gender)
 
-        // Переходим на третий шаг
         navigateToStep3()
     }
 

@@ -28,7 +28,6 @@ class RegisterActivity : AppCompatActivity() {
         setupViews()
         setupTextWatchers()
 
-        // Первоначальная проверка формы
         validateForm()
     }
 
@@ -74,7 +73,7 @@ class RegisterActivity : AppCompatActivity() {
 
         binding.nextButton.isEnabled = isFormValid
 
-        // Визуальная обратная связь - меняем фон кнопки
+        // визуальная обратная связь - меняем фон кнопки
         if (isFormValid) {
             binding.nextButton.setBackgroundColor(ContextCompat.getColor(this, R.color.purple_700))
         } else {
@@ -88,7 +87,6 @@ class RegisterActivity : AppCompatActivity() {
         val confirmPassword = binding.confirmPasswordEditText.text.toString().trim()
         val isTermsAccepted = binding.termsCheckbox.isChecked
 
-        // Проверка интернета
         if (!NetworkUtils.isInternetAvailable(this)) {
             showNoInternetScreen("RegisterActivity")
             return

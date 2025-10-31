@@ -34,7 +34,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupViews() {
-        // Настройка RecyclerView
+        // настройка RecyclerView
         carAdapter = CarAdapter(
             onBookClick = { car -> navigateToBooking(car) },
             onDetailsClick = { car -> navigateToDetails(car) }
@@ -45,14 +45,14 @@ class MainActivity : AppCompatActivity() {
             layoutManager = LinearLayoutManager(this@MainActivity)
         }
 
-        // Настройка SearchView
+        // настройка SearchView
         searchView = binding.searchView
 
-        // Обработчик ввода текста
+        // обработчик ввода текста
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String): Boolean {
                 performSearch(query)
-                // Сворачиваем поле после поиска
+                // сворачиваем поле после поиска
                 searchView.isIconified = true
                 return true
             }
@@ -62,21 +62,20 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
-        // Обработчик изменения состояния (свернуто/развернуто)
+        // обработчик изменения состояния (свернуто/развернуто)
         searchView.setOnQueryTextFocusChangeListener { _, hasFocus ->
             if (!hasFocus) {
                 searchView.isIconified = true
             }
         }
 
-        // Кнопка повтора при ошибке
+        // повтор при ошибке
         binding.errorLayout.root.findViewById<Button>(R.id.retryButton).setOnClickListener {
             loadCars()
         }
     }
 
     private fun setupBottomNavigation() {
-        // Обработчики кликов
         binding.bottomNavHome.setOnClickListener {
             //на главной, просто обновляем цвета
             updateBottomNavigationColors(true, false, false)
