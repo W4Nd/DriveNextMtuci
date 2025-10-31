@@ -22,5 +22,6 @@
     <string name="upload_passport_photo">Загрузите фото паспорта</string>
     <string name="upload_photo">Загрузить фото</string>
     <string name="photo_uploaded">Фото загружено</string>
+    <string name="car_image">Изображение автомобиля</string>
 </resources>
 

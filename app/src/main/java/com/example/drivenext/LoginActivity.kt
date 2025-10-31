@@ -14,12 +14,10 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var binding: ActivityLoginBinding
     private lateinit var sessionManager: SessionManager
 
-    // Регулярное выражение для базовой валидации email
     private val EMAIL_PATTERN = Pattern.compile(
         "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$"
     )
 
-    // Временный список "зарегистрированных" пользователей для демонстрации
     private val registeredUsers = mapOf(
         "user@example.com" to "password123",
         "test@example.com" to "123456",
@@ -38,25 +36,20 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun setupViews() {
-        // Изначально кнопка неактивна
         binding.loginButton.isEnabled = false
 
-        // Кнопка Войти
         binding.loginButton.setOnClickListener {
             performLoginWithValidation()
         }
 
-        // Кнопка Войти через Google
         binding.googleLoginButton.setOnClickListener {
             performGoogleLogin()
         }
 
-        // Текст Зарегистрироваться
         binding.registerButton.setOnClickListener {
             navigateToRegistration()
         }
 
-        // Забыли пароль
         binding.forgotPasswordText.setOnClickListener {
             showForgotPassword()
         }
@@ -71,7 +64,7 @@ class LoginActivity : AppCompatActivity() {
             }
         }
 
-        // Добавляем слушатели к обоим полям
+        //изменения полей
         binding.emailEditText.addTextChangedListener(textWatcher)
         binding.passwordEditText.addTextChangedListener(textWatcher)
     }
@@ -80,7 +73,7 @@ class LoginActivity : AppCompatActivity() {
         val email = binding.emailEditText.text.toString().trim()
         val password = binding.passwordEditText.text.toString().trim()
 
-        // Кнопка активна только когда оба поля заполнены
+        // кнопка активна только когда оба поля заполнены
         val isFormValid = email.isNotEmpty() && password.isNotEmpty()
         binding.loginButton.isEnabled = isFormValid
     }
@@ -94,13 +87,13 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
-        // Проверяем валидность email формата
+        // валидность email
         if (!isValidEmail(email)) {
             Toast.makeText(this, "Введите корректный адрес электронной почты", Toast.LENGTH_SHORT).show()
             return
         }
 
-        // Проверяем длину пароля
+        //длина пароля
         if (password.length < 6) {
             Toast.makeText(this, "Пароль должен содержать минимум 6 символов", Toast.LENGTH_LONG).show()
             return
@@ -114,18 +107,14 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun performLogin(email: String, password: String) {
-        // Имитация проверки учетных данных
         when {
             !registeredUsers.containsKey(email) -> {
-                // Email не найден
                 Toast.makeText(this, "Почта не найдена. Проверьте email или зарегистрируйтесь", Toast.LENGTH_LONG).show()
             }
             registeredUsers[email] != password -> {
-                // Неверный пароль
                 Toast.makeText(this, "Неверный пароль. Попробуйте еще раз", Toast.LENGTH_LONG).show()
             }
             else -> {
-                // Успешный вход (без сообщения)
                 sessionManager.saveAuthToken("user_token_${System.currentTimeMillis()}")
                 navigateToMain()
             }
@@ -133,8 +122,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun performGoogleLogin() {
-        // TODO: Реализовать Google OAuth
-        // Временная имитация
+        // временная имитация
         sessionManager.saveAuthToken("google_token_${System.currentTimeMillis()}")
         navigateToMain()
     }

@@ -14,9 +14,14 @@
     <color name="gray_200">#FFEEEEEE</color>
     <color name="gray_500">#FF9E9E9E</color>
     <color name="gray_700">#FF616161</color>
+    <color name="gray_light">#F5F5F5</color>
+    <color name="red">#FF0000</color>
 
     <color name="dot_active">#6200EE</color>
     <color name="dot_inactive">#E0E0E0</color>
+
+    <color name="bottom_nav_selected">#36013F</color>
+    <color name="bottom_nav_unselected">#FF9E9E9E</color>
 
     <color name="splash_background">#FFFFFFFF</color>
     <color name="text_primary">#FF000000</color>

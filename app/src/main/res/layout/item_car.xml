@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    android:background="@drawable/card_border_background"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- Верхняя часть с информацией и изображением -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <!-- Левая часть - текстовая информация -->
+        <LinearLayout
+            android:layout_width="260dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <!-- Модель автомобиля - крупный черный текст -->
+            <TextView
+                android:id="@+id/modelText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/montt"
+                android:text="S 500 Sedan"
+                android:textColor="@color/black"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <!-- Марка автомобиля - серый текст поменьше -->
+            <TextView
+                android:id="@+id/brandText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/montt"
+                android:text="Mercedes-Benz"
+                android:textColor="@color/gray_700"
+                android:textSize="16sp" />
+
+            <!-- Цена -->
+            <TextView
+                android:id="@+id/priceText"
+                android:layout_width="270dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/montt"
+                android:text="2500Р в день"
+                android:textColor="@color/purple_700"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <!-- Характеристики с иконками -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <!-- А/Т с иконкой -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/chip_background"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_gravity="center_vertical"
+                        android:src="@drawable/ic_transmission" />
+
+                    <TextView
+                        android:id="@+id/transmissionText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginStart="4dp"
+                        android:text="А/Т"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+
+                <!-- Бензин с иконкой -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/chip_background"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_gravity="center_vertical"
+                        android:src="@drawable/ic_fuel" />
+
+                    <TextView
+                        android:id="@+id/fuelText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginStart="4dp"
+                        android:text="Бензин"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Правая часть - изображение автомобиля -->
+        <ImageView
+            android:id="@+id/carImage"
+            android:layout_width="86dp"
+            android:layout_height="72dp"
+            android:background="@color/gray_light"
+            android:contentDescription="@string/car_image"
+            android:scaleType="centerCrop"
+            android:src="@drawable/mercedes_s500" />
+
+    </LinearLayout>
+
+    <!-- Кнопки действий - на всю ширину -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp">
+
+        <!-- Кнопка Забронировать - фиолетовый фон, белый текст -->
+        <Button
+            android:id="@+id/bookButton"
+            android:layout_width="0dp"
+            android:layout_height="45dp"
+            android:layout_weight="1"
+            android:text="Забронировать"
+            android:backgroundTint="@color/purple_700"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:fontFamily="@font/montt" />
+
+        <!-- Кнопка Детали - фиолетовая обводка, белый фон, черный текст -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/detailsButton"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:text="Детали"
+            android:background="@drawable/button_outline"
+            android:textColor="@color/black"
+            android:textSize="13sp"
+            android:fontFamily="@font/montt"
+            android:layout_marginStart="8dp" />
+
+    </LinearLayout>
+
+</LinearLayout>
